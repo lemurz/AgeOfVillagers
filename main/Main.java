@@ -1,13 +1,11 @@
 package aov.main;
 
 import aov.factory.VillageFactory;
-import aov.factory.TropicalVillageFactory;
-import aov.factory.RuralVillageFactory;
+import aov.factory.VillageFactoryProducer;
 import aov.village.Village;
+import aov.village.VillageBuilder;
 import aov.strategy.VillageOperation;
-import aov.strategy.CostCalculationStrategy;
-import aov.strategy.ResourceEstimationStrategy;
-import aov.strategy.ReportGenerationStrategy;
+import aov.strategy.OperationFactory;
 
 import java.util.Scanner;
 
@@ -20,7 +18,7 @@ public class Main {
         
         int choice = getVillageChoice(scanner);
         
-        VillageFactory factory = createFactory(choice);
+        VillageFactory factory = VillageFactoryProducer.getFactory(choice);
         
         if (factory == null) {
             System.out.println("Invalid choice. Exiting...");
@@ -29,19 +27,19 @@ public class Main {
         }
         
         System.out.println("\n🏗️  Creating " + factory.getVillageType() + "...\n");
-        Village village = new Village(factory);
+        Village village = VillageBuilder.createVillage(factory);
         
         village.displayVillage();
         
         System.out.println("\n🔧 Executing Village Operations...\n");
         
-        VillageOperation reportStrategy = new ReportGenerationStrategy();
+        VillageOperation reportStrategy = OperationFactory.createOperation(OperationFactory.REPORT_GENERATION);
         reportStrategy.execute(village);
         
-        VillageOperation costStrategy = new CostCalculationStrategy();
+        VillageOperation costStrategy = OperationFactory.createOperation(OperationFactory.COST_CALCULATION);
         costStrategy.execute(village);
         
-        VillageOperation resourceStrategy = new ResourceEstimationStrategy();
+        VillageOperation resourceStrategy = OperationFactory.createOperation(OperationFactory.RESOURCE_ESTIMATION);
         resourceStrategy.execute(village);
         
         displayClosing();
@@ -84,17 +82,6 @@ public class Main {
         return choice;
     }
     
-    private static VillageFactory createFactory(int choice) {
-        switch (choice) {
-            case 1:
-                return new TropicalVillageFactory();
-            case 2:
-                return new RuralVillageFactory();
-            default:
-                return null;
-        }
-    }
-    
     private static void displayClosing() {
         System.out.println("========================================");
         System.out.println("    Village Creation Complete! ✓");
@@ -102,6 +89,9 @@ public class Main {
         System.out.println();
         System.out.println("Design Patterns Demonstrated:");
         System.out.println("  ✓ Abstract Factory Pattern");
+        System.out.println("  ✓ Factory Pattern (OperationFactory)");
+        System.out.println("  ✓ Factory Pattern (VillageFactoryProducer)");
+        System.out.println("  ✓ Factory Pattern (VillageBuilder)");
         System.out.println("  ✓ Composite Pattern");
         System.out.println("  ✓ Strategy Pattern");
         System.out.println();
